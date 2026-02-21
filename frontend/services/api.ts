@@ -4,7 +4,7 @@ import axios from "axios";
 import type { TransactionInput, PredictResult, Transaction } from "@/types";
 
 const api = axios.create({
-    baseURL: "http://localhost:8000",
+    baseURL: "https://finguard-ai-tiy7.onrender.com",
     headers: { "Content-Type": "application/json" },
 });
 
