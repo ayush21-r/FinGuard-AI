@@ -9,7 +9,7 @@ import { formatCurrency } from "@/utils/currency";
 import { formatRiskPercentage, riskTextColorClass } from "@/utils/risk";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
-const POLL_INTERVAL = 5000;
+const POLL_INTERVAL = 10000;
 
 // ── Skeleton table rows ───────────────────────────────────────────────────────
 function SkeletonTableRows() {

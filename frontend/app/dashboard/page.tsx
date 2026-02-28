@@ -13,7 +13,7 @@ import { formatCurrency } from "@/utils/currency";
 import { formatRiskPercentage, riskTextColorClass } from "@/utils/risk";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
-const POLL_INTERVAL = 5000;
+const POLL_INTERVAL = 10000;
 
 // ── Skeleton helpers ─────────────────────────────────────────────────────────
 
@@ -152,7 +152,7 @@ function DashboardContent() {
             }
             setError(null);
         } catch {
-            if (!isPolling) setError("Could not connect to backend on port 8000.");
+            if (!isPolling) setError("Could not connect to backend. Please check backend health and network.");
         } finally {
             setLoading(false);
             setUpdating(false);
