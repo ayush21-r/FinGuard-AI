@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, User } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { auth, db, firebaseConfigured } from "@/lib/firebase";
 
 interface UserData {
   uid: string;
@@ -23,55 +23,112 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function buildFallbackUserData(firebaseUser: User): UserData {
+  return {
+    uid: firebaseUser.uid,
+    email: firebaseUser.email || "",
+    name: firebaseUser.displayName || "User",
+    role: "admin",
+    createdAt: new Date(),
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
-      
-      if (firebaseUser) {
-        // Fetch user data from Firestore
-        const userDocRef = doc(db, "users", firebaseUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        
-        if (userDoc.exists()) {
-          setUserData(userDoc.data() as UserData);
-        }
-      } else {
-        setUserData(null);
-      }
-      
+    if (!auth) {
+      setUser(null);
+      setUserData(null);
       setLoading(false);
+      return;
+    }
+
+    if (!db) {
+      setUser(null);
+      setUserData(null);
+      setLoading(false);
+      return;
+    }
+
+    const firestore = db;
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      try {
+        setUser(firebaseUser);
+
+        if (firebaseUser) {
+          const fallbackUserData = buildFallbackUserData(firebaseUser);
+          setUserData(fallbackUserData);
+
+          try {
+            const userDocRef = doc(firestore, "users", firebaseUser.uid);
+            const userDoc = await getDoc(userDocRef);
+
+            if (userDoc.exists()) {
+              setUserData({
+                ...fallbackUserData,
+                ...(userDoc.data() as Partial<UserData>),
+              });
+            }
+          } catch (firestoreError) {
+            console.warn("Firestore user profile lookup skipped:", firestoreError);
+          }
+        } else {
+          setUserData(null);
+        }
+      } catch (error) {
+        console.error("Auth state initialization failed:", error);
+        setUser(null);
+        setUserData(null);
+      } finally {
+        setLoading(false);
+      }
     });
 
     return () => unsubscribe();
   }, []);
 
   const loginWithGoogle = async () => {
+    if (!firebaseConfigured || !auth) {
+      throw new Error("Firebase is not configured. Add the frontend environment variables to enable Google sign-in.");
+    }
+
+    if (!db) {
+      throw new Error("Firestore is not configured. Add the frontend environment variables to enable Google sign-in.");
+    }
+
+    const firestore = db;
+
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
 
-    // Check if user document exists, if not create one
-    const userDocRef = doc(db, "users", user.uid);
-    const userDoc = await getDoc(userDocRef);
+    setUserData(buildFallbackUserData(user));
 
-    if (!userDoc.exists()) {
-      // Create user document for first-time login
-      await setDoc(userDocRef, {
-        uid: user.uid,
-        email: user.email,
-        name: user.displayName || "User",
-        role: "admin",
-        createdAt: new Date(),
-      });
+    try {
+      const userDocRef = doc(firestore, "users", user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (!userDoc.exists()) {
+        await setDoc(userDocRef, buildFallbackUserData(user));
+      } else {
+        setUserData({
+          ...buildFallbackUserData(user),
+          ...(userDoc.data() as Partial<UserData>),
+        });
+      }
+    } catch (firestoreError) {
+      console.warn("Firestore user profile write skipped:", firestoreError);
     }
   };
 
   const logout = async () => {
+    if (!auth) {
+      return;
+    }
     await signOut(auth);
   };
 

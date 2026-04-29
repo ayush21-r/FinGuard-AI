@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { firebaseConfigured } from "@/lib/firebase";
 
 export default function LoginPage() {
   const [error, setError] = useState("");
@@ -37,6 +38,12 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-8 space-y-6">
+          {!firebaseConfigured && (
+            <div className="text-amber-300 text-sm text-center bg-amber-900/20 border border-amber-800 rounded-lg p-3">
+              Firebase is not configured. Google sign-in is disabled until the frontend environment variables are set.
+            </div>
+          )}
+
           {error && (
             <div className="text-red-500 text-sm text-center bg-red-900/20 border border-red-800 rounded-lg p-3">
               {error}
@@ -45,7 +52,7 @@ export default function LoginPage() {
 
           <button
             onClick={handleGoogleLogin}
-            disabled={loading}
+            disabled={loading || !firebaseConfigured}
             className="group relative w-full flex items-center justify-center gap-3 py-3 px-4 border border-slate-700 text-sm font-medium rounded-lg text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -66,7 +73,7 @@ export default function LoginPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            {loading ? "Signing in..." : "Sign in with Google"}
+            {loading ? "Signing in..." : !firebaseConfigured ? "Firebase config missing" : "Sign in with Google"}
           </button>
 
           <p className="text-xs text-center text-slate-500 mt-4">

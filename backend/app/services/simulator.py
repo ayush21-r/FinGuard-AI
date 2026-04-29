@@ -2,7 +2,8 @@ import random
 import threading
 import time
 
-from ml.predict import predict_fraud
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.db.session import SessionLocal
 from app.services.transaction import save_transaction
 
@@ -26,7 +27,13 @@ class TransactionSimulator:
     def _loop(self):
         while not self._stop_event.is_set():
             amount, txn_time = self._generate_transaction()
-            result = predict_fraud(amount=amount, time=txn_time)
+            try:
+                from ml.predict import predict_fraud
+
+                result = predict_fraud(amount=amount, time=txn_time)
+            except RuntimeError as exc:
+                print(f"[Simulator] Stopped because ML artifacts are unavailable: {exc}")
+                return
 
             db = SessionLocal()
             try:
@@ -37,6 +44,10 @@ class TransactionSimulator:
                     prediction=result["prediction"],
                     risk_score=result["risk_score"],
                 )
+            except SQLAlchemyError as exc:
+                print(f"[Simulator] Database unavailable, retrying later: {exc}")
+                self._stop_event.wait(5)
+                continue
             finally:
                 db.close()
 

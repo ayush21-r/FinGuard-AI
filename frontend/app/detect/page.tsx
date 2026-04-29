@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import StatusBadge from "@/components/StatusBadge";
 import TransactionDetailsModal from "@/components/TransactionDetailsModal";
-import { getTransactions, startSimulator, stopSimulator } from "@/services/api";
+import { getTransactions, startSimulator, stopSimulator, getApiErrorMessage } from "@/services/api";
 import type { Transaction } from "@/types";
 import { formatCurrency } from "@/utils/currency";
 import { formatRiskPercentage, riskTextColorClass } from "@/utils/risk";
@@ -72,8 +72,8 @@ function DetectContent() {
             const data = await getTransactions();
             setTransactions(data);
             setHistoryError(null);
-        } catch {
-            setHistoryError("Could not load transaction history.");
+        } catch (error) {
+            setHistoryError(getApiErrorMessage(error, "Could not load transaction history."));
         } finally {
             setHistoryLoading(false);
         }
@@ -92,8 +92,8 @@ function DetectContent() {
             const res = await startSimulator();
             setSimulatorRunning(res.running);
             setSimulatorMsg(res.message);
-        } catch {
-            setSimulatorMsg("Failed to start simulator.");
+        } catch (error) {
+            setSimulatorMsg(getApiErrorMessage(error, "Failed to start simulator."));
         } finally {
             setSimulatorBusy(false);
         }
@@ -106,8 +106,8 @@ function DetectContent() {
             const res = await stopSimulator();
             setSimulatorRunning(res.running);
             setSimulatorMsg(res.message);
-        } catch {
-            setSimulatorMsg("Failed to stop simulator.");
+        } catch (error) {
+            setSimulatorMsg(getApiErrorMessage(error, "Failed to stop simulator."));
         } finally {
             setSimulatorBusy(false);
         }

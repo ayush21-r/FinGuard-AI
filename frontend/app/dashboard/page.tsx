@@ -7,7 +7,7 @@ import {
 } from "recharts";
 import StatusBadge from "@/components/StatusBadge";
 import TransactionDetailsModal from "@/components/TransactionDetailsModal";
-import { getTransactions } from "@/services/api";
+import { getTransactions, getApiErrorMessage } from "@/services/api";
 import type { Transaction } from "@/types";
 import { formatCurrency } from "@/utils/currency";
 import { formatRiskPercentage, riskTextColorClass } from "@/utils/risk";
@@ -151,8 +151,8 @@ function DashboardContent() {
                 }, 2200);
             }
             setError(null);
-        } catch {
-            if (!isPolling) setError("Could not connect to backend. Please check backend health and network.");
+        } catch (error) {
+            if (!isPolling) setError(getApiErrorMessage(error, "Could not connect to backend. Please check backend health and network."));
         } finally {
             setLoading(false);
             setUpdating(false);
@@ -277,7 +277,7 @@ function DashboardContent() {
                                 <Pie data={pieData} cx="50%" cy="45%" outerRadius={80} innerRadius={50} dataKey="value" paddingAngle={3}>
                                     {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i]} />)}
                                 </Pie>
-                                <Legend formatter={(v) => <span style={{ color: "#94a3b8", fontSize: "13px" }}>{v}</span>} />
+                                <Legend formatter={(v) => <span className="text-slate-400 text-[13px]">{v}</span>} />
                                 <Tooltip contentStyle={{ background: "#0f172a", border: "1px solid #1e293b", borderRadius: "12px", color: "#e2e8f0" }} />
                             </PieChart>
                         </ResponsiveContainer>

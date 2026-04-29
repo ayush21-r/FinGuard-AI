@@ -16,6 +16,30 @@ const api = axios.create({
     timeout: 15000,
 });
 
+export function getApiErrorMessage(error: unknown, fallback = "Request failed. Please try again."): string {
+    if (axios.isAxiosError(error)) {
+        const responseData = error.response?.data as any;
+        const structuredMessage = responseData?.error?.message || responseData?.detail;
+        if (typeof structuredMessage === "string" && structuredMessage.trim()) {
+            return structuredMessage;
+        }
+
+        if (error.code === "ECONNABORTED") {
+            return "The request timed out. Please try again.";
+        }
+
+        if (!error.response) {
+            return "Could not reach the server. Please check your network and try again.";
+        }
+    }
+
+    if (error instanceof Error && error.message.trim()) {
+        return error.message;
+    }
+
+    return fallback;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function withRetry<T>(operation: () => Promise<T>, maxRetries = 2): Promise<T> {

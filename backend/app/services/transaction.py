@@ -3,6 +3,7 @@ app/services/transaction.py — Business logic for saving and retrieving transac
 """
 
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.transaction import Transaction
 
@@ -23,8 +24,12 @@ def save_transaction(
         status="ACTIVE",
     )
     db.add(record)
-    db.commit()
-    db.refresh(record)
+    try:
+        db.commit()
+        db.refresh(record)
+    except SQLAlchemyError:
+        db.rollback()
+        raise
     return record
 
 
@@ -43,6 +48,10 @@ def block_transaction(db: Session, transaction_id: int) -> Transaction | None:
     if record is None:
         return None
     record.status = "BLOCKED"
-    db.commit()
-    db.refresh(record)
+    try:
+        db.commit()
+        db.refresh(record)
+    except SQLAlchemyError:
+        db.rollback()
+        raise
     return record

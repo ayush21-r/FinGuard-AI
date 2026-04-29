@@ -1,28 +1,88 @@
+# ────────────────────────────────────────────────────────────
+# Environment Variables (NEVER commit these!)
+# ────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# ────────────────────────────────────────────────────────────
 # Python
+# ────────────────────────────────────────────────────────────
 .venv/
 venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+build/
+dist/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-*.sqlite3
+*.py[cod]
+*$py.class
+*.so
+.Python
 
 # Backend runtime artifacts
 backend/finguard.db
+backend/*.db
 backend/ml/model.pkl
 backend/ml/scaler.pkl
+backend/.env
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
 
-# Node / Next.js
+# ────────────────────────────────────────────────────────────
+# Node / Next.js / Frontend
+# ────────────────────────────────────────────────────────────
 frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/*.tsbuildinfo
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/.turbo/
 
-# Env files
-.env
-.env.*
+# npm/yarn/pnpm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+lerna-debug.log*
 
-# OS / editor
+# ────────────────────────────────────────────────────────────
+# IDE / Editor
+# ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
-.vscode/
+*.iml
+
+# ────────────────────────────────────────────────────────────
+# OS
+# ────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ────────────────────────────────────────────────────────────
+# Local development
+# ────────────────────────────────────────────────────────────
+*.log
+*.log.gz
+.local/
+tmp/
+temp/
